@@ -1,0 +1,7 @@
+steps:
+  - script: |
+      echo "##[section]Configuring Hybrid Deployment"
+      az pipelines variable create --name DEPLOYMENT_MODE --value hybrid
+      az pipelines variable create --name ONPREM_LLM_ENDPOINT --value $(ONPREM_ENDPOINT)
+      az pipelines variable create --name SENSITIVE_PATHS --value "/finance/,/healthcare/"
+    displayName: 'Set Hybrid Variables'

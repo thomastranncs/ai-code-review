@@ -1,0 +1,6 @@
+steps:
+  - script: |
+      echo "##[section]Configuring Cloud Deployment"
+      az pipelines variable create --name DEPLOYMENT_MODE --value cloud
+      az pipelines variable create --name GEMINI_MODEL --value gemini-1.5-flash
+    displayName: 'Set Cloud Variables'

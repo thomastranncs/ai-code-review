@@ -1,0 +1,14 @@
+api_version: v1.2
+deployment:
+  type: onprem
+  models:
+    primary: codellama:70b
+    fallback: codellama:13b
+  endpoints:
+    main: ${LLM_CLUSTER_ENDPOINT}
+    backup: ${LLM_BACKUP_ENDPOINT}
+security:
+  airgap: true
+  encryption:
+    enabled: true
+    protocol: tls1.3

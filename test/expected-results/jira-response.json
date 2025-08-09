@@ -1,0 +1,11 @@
+{
+    "key": "TEST-123",
+    "fields": {
+        "summary": "Test Issue",
+        "description": "This is a test issue for validation",
+        "customfield_12345": "1. System must encrypt all sensitive data\n2. API responses should be under 500ms",
+        "status": {
+            "name": "To Do"
+        }
+    }
+}

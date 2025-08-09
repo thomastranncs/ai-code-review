@@ -1,0 +1,21 @@
+{
+    "version": "1.1",
+    "redaction_rules": [
+        {
+            "pattern": "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+            "replacement": "XXX-XX-XXXX",
+            "description": "Redact SSNs"
+        },
+        {
+            "pattern": "(?i)(api[_-]?key|secret|token)\\s*[:=]\\s*[\\\"']?[a-z0-9]+[\\\"']?",
+            "replacement": "$1: REDACTED",
+            "description": "Redact API keys and secrets"
+        }
+    ],
+    "file_exclusions": [
+        "**/*.env",
+        "**/secrets/**",
+        "**/config/credentials.*"
+    ],
+    "max_file_size_kb": 100
+}

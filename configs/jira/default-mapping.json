@@ -1,0 +1,11 @@
+{
+    "default_project": "DEV",
+    "branch_patterns": {
+        "feature/([A-Z]+-[0-9]+).*": "$1",
+        "bugfix/([A-Z]+-[0-9]+).*": "$1"
+    },
+    "field_mappings": {
+        "acceptance_criteria": "customfield_12345",
+        "security_level": "customfield_67890"
+    }
+}

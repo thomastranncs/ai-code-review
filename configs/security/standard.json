@@ -1,0 +1,19 @@
+{
+    "version": "1.0",
+    "redaction_rules": [
+        {
+            "pattern": "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+            "replacement": "XXX-XX-XXXX",
+            "description": "Redact SSNs"
+        },
+        {
+            "pattern": "(?i)(api[_-]?key)\\s*[:=]\\s*[\\\"']?[a-z0-9]+[\\\"']?",
+            "replacement": "api_key: REDACTED",
+            "description": "Redact API keys"
+        }
+    ],
+    "excluded_files": [
+        "*.md",
+        "*.txt"
+    ]
+}

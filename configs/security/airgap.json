@@ -1,0 +1,6 @@
+{
+    "version": "1.0",
+    "description": "No redaction - all processing stays on-prem",
+    "file_exclusions": [],
+    "max_file_size_kb": 0
+}

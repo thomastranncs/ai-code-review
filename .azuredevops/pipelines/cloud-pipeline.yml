@@ -1,0 +1,18 @@
+trigger: none
+pr:
+  branches:
+    include: ['*']
+
+variables:
+  - template: ../templates/infrastructure/cloud-config.yml
+
+stages:
+  - stage: AI_Review
+    jobs:
+      - job: Cloud_Processing
+        steps:
+          - checkout: self
+          - template: ../templates/ai-code-review.yml
+            parameters:
+              deploymentMode: 'cloud'
+              securityProfile: 'standard'

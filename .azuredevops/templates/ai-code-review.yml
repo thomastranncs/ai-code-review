@@ -1,0 +1,28 @@
+parameters:
+  - name: deploymentMode
+    type: string
+    default: 'cloud'
+    values: ['cloud', 'hybrid', 'onprem']
+
+  - name: securityProfile
+    type: string
+    default: 'standard'
+    values: ['standard', 'strict', 'airgap']
+
+steps:
+  - task: Bash@3
+    displayName: 'Run AI Code Review'
+    inputs:
+      targetType: 'filePath'
+      filePath: '$(Pipeline.Workspace)/scripts/ai/ai-code-review.sh'
+      arguments: >
+        --pr-id $(System.PullRequest.PullRequestId)
+        --repo-path $(Build.SourcesDirectory)
+        --deployment ${{ parameters.deploymentMode }}
+        --security ${{ parameters.securityProfile }}
+    env:
+      GOOGLE_API_KEY: $(GOOGLE_API_KEY)
+      JIRA_USER: $(JIRA_USER)
+      JIRA_TOKEN: $(JIRA_TOKEN)
+      JIRA_SERVER: $(JIRA_SERVER)
+      ONPREM_LLM_ENDPOINT: $(ONPREM_LLM_ENDPOINT)
