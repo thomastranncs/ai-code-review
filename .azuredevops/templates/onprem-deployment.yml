@@ -1,0 +1,9 @@
+steps:
+  - script: |
+      echo "##vso[task.setvariable variable=DeploymentMode]OnPrem"
+      echo "Configuring On-Prem Deployment"
+    displayName: 'Set On-Prem Mode'
+
+  - script: |
+      echo "LLM_CLUSTER_ENDPOINT=http://llm-cluster:8080" >> $GITHUB_ENV
+    displayName: 'Configure On-Prem Endpoint'

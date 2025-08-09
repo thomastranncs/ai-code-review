@@ -1,0 +1,8 @@
+tag_prefix: 'confluence:'
+max_pages: 3
+space_keys:
+  - 'DEV'
+  - 'ARCH'
+content_types:
+  - 'design-doc'
+  - 'api-spec'

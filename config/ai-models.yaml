@@ -1,0 +1,16 @@
+Cloud:
+  default: 'gemini-1.5-flash'
+  large_context: 'gemini-1.5-pro'
+  code_specialized: 'gemini-1.5-code'
+  consolidation: 'gemini-1.5-pro'
+
+Hybrid:
+  cloud_model: 'gemini-1.5-flash'
+  onprem_model: 'codellama:13b'
+  consolidation: 'gemini-1.5-flash'
+
+OnPrem:
+  default: 'codellama:70b'
+  fallback: 'codellama:13b'
+  code_specialized: 'starcoder2:15b'
+  consolidation: 'codellama:70b'

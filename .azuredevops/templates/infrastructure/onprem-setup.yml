@@ -1,7 +1,0 @@
-steps:
-  - script: |
-      echo "##[section]Configuring On-Prem Deployment"
-      az pipelines variable create --name DEPLOYMENT_MODE --value onprem
-      az pipelines variable create --name LLM_CLUSTER_ENDPOINT --value $(LLM_CLUSTER)
-      az pipelines variable create --name AIRGAP_MODE --value true
-    displayName: 'Set On-Prem Variables'

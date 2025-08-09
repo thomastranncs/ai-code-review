@@ -1,0 +1,17 @@
+steps:
+  - script: |
+      echo "##vso[task.setvariable variable=DeploymentMode]Cloud"
+      echo "Configuring Cloud Deployment"
+    displayName: 'Set Cloud Mode'
+
+  - script: |
+      pip install google-generativeai
+      gemini configure --api-key $(GOOGLE_API_KEY)
+    displayName: 'Install Gemini Dependencies'
+    condition: ne(variables['Agent.OS'], 'Windows_NT')
+
+  - powershell: |
+      pip install google-generativeai
+      gemini configure --api-key $(GOOGLE_API_KEY)
+    displayName: 'Install Gemini Dependencies'
+    condition: eq(variables['Agent.OS'], 'Windows_NT')

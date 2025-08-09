@@ -1,28 +1,37 @@
 parameters:
   - name: deploymentMode
     type: string
-    default: 'cloud'
-    values: ['cloud', 'hybrid', 'onprem']
+    default: 'Cloud'
+    values: ['Cloud', 'Hybrid', 'OnPrem']
 
   - name: securityProfile
     type: string
-    default: 'standard'
-    values: ['standard', 'strict', 'airgap']
+    default: 'Standard'
+    values: ['Standard', 'Strict', 'Airgap']
 
 steps:
-  - task: Bash@3
+  - task: PowerShell@2
     displayName: 'Run AI Code Review'
     inputs:
       targetType: 'filePath'
-      filePath: '$(Pipeline.Workspace)/scripts/ai/ai-code-review.sh'
+      filePath: '$(System.DefaultWorkingDirectory)/scripts/Start-CodeReview.ps1'
       arguments: >
-        --pr-id $(System.PullRequest.PullRequestId)
-        --repo-path $(Build.SourcesDirectory)
-        --deployment ${{ parameters.deploymentMode }}
-        --security ${{ parameters.securityProfile }}
+        -DeploymentMode ${{ parameters.deploymentMode }}
+        -SecurityProfile ${{ parameters.securityProfile }}
+        -PrId $(System.PullRequest.PullRequestId)
+        -RepoPath $(Build.SourcesDirectory)
+      pwsh: true
+      errorActionPreference: 'stop'
     env:
-      GOOGLE_API_KEY: $(GOOGLE_API_KEY)
+      AZURE_ORG: $(System.TeamFoundationCollectionUri)
+      AZURE_PROJECT: $(System.TeamProject)
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
       JIRA_USER: $(JIRA_USER)
       JIRA_TOKEN: $(JIRA_TOKEN)
       JIRA_SERVER: $(JIRA_SERVER)
+      CONFLUENCE_USER: $(CONFLUENCE_USER)
+      CONFLUENCE_TOKEN: $(CONFLUENCE_TOKEN)
+      CONFLUENCE_SERVER: $(CONFLUENCE_SERVER)
+      GOOGLE_API_KEY: $(GOOGLE_API_KEY)
       ONPREM_LLM_ENDPOINT: $(ONPREM_LLM_ENDPOINT)
+      LLM_CLUSTER_ENDPOINT: $(LLM_CLUSTER_ENDPOINT)

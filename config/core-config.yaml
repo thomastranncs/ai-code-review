@@ -1,0 +1,21 @@
+core:
+  min_quality_score: 75
+  max_diff_files: 100
+  max_diff_size_kb: 5000
+  timeout_minutes: 45
+  large_pr_threshold_lines: 5000
+  large_pr_threshold_files: 50
+
+plugins:
+  enabled: true
+  active:
+    - Jira
+    - Confluence
+
+deployment:
+  default_mode: Cloud
+  fallback_mode: Hybrid
+
+logging:
+  level: Information
+  retention_days: 30

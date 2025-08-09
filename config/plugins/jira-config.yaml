@@ -1,0 +1,9 @@
+tag_prefix: 'jira:'
+api_version: '2'
+fields:
+  - 'summary'
+  - 'description'
+  - 'acceptanceCriteria'
+status_validation:
+  required: ['In Progress', 'Ready for Review']
+  blocked: ['Blocked', 'On Hold']

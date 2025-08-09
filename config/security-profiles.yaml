@@ -1,0 +1,25 @@
+Standard:
+  redaction_rules:
+    - pattern: '\b\d{3}-\d{2}-\d{4}\b'
+      replacement: 'XXX-XX-XXXX'
+    - pattern: '(?i)password\s*=\s*[^\s]+'
+      replacement: 'password=REDACTED'
+  file_exclusions:
+    - '*.md'
+    - '*.txt'
+    - '*.json'
+
+Strict:
+  redaction_rules:
+    - pattern: '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+      replacement: 'REDACTED_EMAIL'
+    - pattern: '\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14})\b'
+      replacement: 'REDACTED_CC'
+  file_exclusions:
+    - '*.env'
+    - '**/secrets/**'
+    - '**/config/credentials.*'
+
+Airgap:
+  redaction_rules: []
+  file_exclusions: []
