@@ -9,7 +9,7 @@ resources:
 stages:
   - template: .azuredevops/templates/ai-code-review.yml@ai-code-review
     parameters:
-      deploymentMode: 'onprem'
+      deploymentMode: 'OnPrem'
       jiraEnabled: false
       redactionEnabled: true
-      securityProfile: 'airgap'
+      securityProfile: 'Airgap'

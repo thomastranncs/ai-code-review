@@ -9,7 +9,7 @@ resources:
 stages:
   - template: .azuredevops/templates/ai-code-review.yml@ai-code-review
     parameters:
-      deploymentMode: 'hybrid'
+      deploymentMode: 'Hybrid'
       jiraEnabled: true
       redactionEnabled: true
-      securityProfile: 'strict'
+      securityProfile: 'Strict'
