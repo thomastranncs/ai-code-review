@@ -3,24 +3,20 @@ function Get-ConfluenceData {
         [int]$PrId
     )
     
-    $config = Get-Content (Join-Path $PSScriptRoot "../../config/plugins/confluence-config.yaml") | ConvertFrom-Yaml
+    $configPath = Join-Path $PSScriptRoot "../../config/plugins/confluence-config.yaml"
+    if (-not (Test-Path $configPath)) { Write-Error "Confluence config not found."; return @() }
+    $config = Get-Content $configPath | ConvertFrom-Yaml
     $tags = az repos pr show --id $PrId --query "labels" -o tsv
-    
-    $pages = [System.Collections.Generic.List[object]]::new()
+    $pages = @()
     $count = 0
-    
     foreach ($tag in $tags) {
         if ($count -ge $config.max_pages) { break }
         if ($tag -match "$($config.tag_prefix)([\w-]+)") {
             $pageId = $Matches[1]
             $pageData = Get-ConfluencePage -PageId $pageId
-            if ($pageData) {
-                $pages.Add($pageData)
-                $count++
-            }
+            if ($pageData) { $pages += $pageData; $count++ }
         }
     }
-    
     return $pages
 }
 
@@ -29,15 +25,13 @@ function Get-ConfluencePage {
         [string]$PageId
     )
     
-    $config = Get-Content (Join-Path $PSScriptRoot "../../config/plugins/confluence-config.yaml") | ConvertFrom-Yaml
+    $configPath = Join-Path $PSScriptRoot "../../config/plugins/confluence-config.yaml"
+    if (-not (Test-Path $configPath)) { Write-Error "Confluence config not found."; return $null }
+    $config = Get-Content $configPath | ConvertFrom-Yaml
     $uri = "$($env:CONFLUENCE_SERVER)/rest/api/content/$PageId?expand=body.view"
-    $auth = "Basic " + [Convert]::ToBase64String(
-        [Text.Encoding]::ASCII.GetBytes("$($env:CONFLUENCE_USER):$($env:CONFLUENCE_TOKEN)")
-    )
-    
+    $auth = "Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$($env:CONFLUENCE_USER):$($env:CONFLUENCE_TOKEN)"))
     try {
         $response = Invoke-RestMethod -Uri $uri -Headers @{Authorization = $auth }
-        
         return @{
             Id        = $response.id
             Title     = $response.title

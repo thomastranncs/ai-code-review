@@ -4,7 +4,7 @@
 ![Google Gemini Powered](https://img.shields.io/badge/Google%20Gemini-4285F4?logo=google&logoColor=white)
 ![Jira Integrated](https://img.shields.io/badge/Jira-0052CC?logo=jira&logoColor=white)
 
-An intelligent code review system that integrates with Azure DevOps pull requests, leveraging Google Gemini AI to analyze code changes and validate against Jira requirements.
+An intelligent code review system for Azure DevOps pull requests, leveraging Google Gemini AI and integrating with Jira and Confluence.
 
 ## Table of Contents
 - [Features](#features)
@@ -12,135 +12,81 @@ An intelligent code review system that integrates with Azure DevOps pull request
 - [Quick Start](#quick-start)
 - [Configuration](#configuration)
 - [Security](#security)
-- [Cost Analysis](#cost-analysis)
-- [Integration Guide](#integration-guide)
-- [Maintenance](#maintenance)
+- [Integration](#integration)
+- [Documentation](#documentation)
 - [Support](#support)
-- [Contributing](#contributing)
 - [License](#license)
 
 ## Features
-
-✨ **AI-Powered Analysis**  
-- Code quality assessment
+- AI-powered code analysis
 - Security vulnerability detection
-- Performance optimization suggestions
-- Best practices validation
-
-🔗 **Jira Integration**  
-- Automatic ticket ID extraction from branches
-- Requirements validation
-- Acceptance criteria verification
-
-🛡️ **Security Controls**  
+- Performance and best practices suggestions
+- Jira requirements validation
+- Confluence documentation integration
 - Sensitive data redaction
-- File type filtering
-- Multiple security profiles
 - Audit logging
 
 ## Deployment Options
-
-| Option | Description | Requirements | Security Level |
-|--------|-------------|--------------|----------------|
-| **[Cloud](docs/setup/cloud.md)** | Full cloud processing with Google Gemini | Google API key | ★★☆☆☆ |
-| **[Hybrid](docs/setup/hybrid.md)** | Sensitive code processed on-prem, rest in cloud | Local server + Google API | ★★★★☆ |
-| **[On-Prem](docs/setup/onprem.md)** | Complete air-gapped solution | GPU cluster + local LLM | ★★★★★ |
+| Option   | Description                        | Requirements         | Security Level | Orchestration |
+|----------|------------------------------------|----------------------|---------------|--------------|
+| Cloud    | Full cloud processing              | Google API key       | ★★☆☆☆         | PowerShell, Azure DevOps, Gemini API |
+| Hybrid   | Sensitive code on-prem, rest cloud | Local server + API   | ★★★★☆         | PowerShell, Docker/LLM, Azure DevOps |
+| On-Prem  | Complete air-gapped solution       | GPU cluster + LLM    | ★★★★★         | PowerShell, Local GPU, Custom LLM    |
 
 ## Quick Start
 
 ### Prerequisites
 - Azure DevOps organization
 - Repository with pull request workflow
-- Jira instance (optional)
 - [Google Gemini API key](https://aistudio.google.com/) (for cloud/hybrid)
+- Jira and Confluence accounts (optional)
 
 ### Basic Setup (Cloud)
-1. Add repository to your Azure DevOps project
-```bash
-git clone https://github.com/thomastranncs/ai-code-review
-```
-2. Configure pipeline variables
-```bash
-az pipelines variable create --name GOOGLE_API_KEY --value your_api_key
-az pipelines variable create --name JIRA_USER --value jira_service_account
-az pipelines variable create --name JIRA_TOKEN --value jira_api_token --secret
-az pipelines variable create --name JIRA_SERVER --value https://your-jira.com
-```
+1. Clone the shared AI Code Review repo or add it to your Azure DevOps project.
+2. Configure pipeline variables:
+   - `GOOGLE_API_KEY`, `JIRA_USER`, `JIRA_TOKEN`, `JIRA_SERVER`, `CONFLUENCE_USER`, `CONFLUENCE_TOKEN`, `CONFLUENCE_SERVER`
+3. Reference the shared repo and template in your pipeline YAML:
+   ```yaml
+   resources:
+     repositories:
+       - repository: ai-code-review
+         type: git
+         name: <org>/ai-code-review
+         ref: refs/heads/main
+   stages:
+     - template: .azuredevops/templates/ai-code-review.yml@ai-code-review
+       parameters:
+         deploymentMode: 'cloud'
+         securityProfile: 'standard'
+   ```
+4. Test with a sample pull request.
 
-3. Add to your pipeline YAML
-```yml
-resources:
-  repositories:
-    - repository: ai_review
-      type: git
-      name: ai-code-review
+For detailed setup, see tutorials in `docs/tutorials/`.
 
-jobs:
-- job: AI_Code_Review
-  steps:
-  - checkout: self
-  - checkout: ai_review
-    
-  - template: .azuredevops/templates/ai-code-review.yml@ai_review
-    parameters:
-      deploymentMode: 'cloud'
-      securityProfile: 'standard'
-```
-4. Test with a sample pull request
+## Configuration
+- Core settings: `config/core-config.yaml`
+- AI models: `config/ai-models.yaml`
+- Security profiles: `config/security-profiles.yaml`
+- Plugins: `config/plugins/jira-config.yaml`, `config/plugins/confluence-config.yaml`
 
-For detailed setup instructions, see:
+## Security
+- Redaction rules and file exclusions are managed in `config/security-profiles.yaml`.
+- See `docs/compliance.md` and `docs/redaction-rules.md` for details.
 
-- [Cloud Deployment Guide](docs/setup/cloud.md)
-- [Hybrid Deployment Guide](docs/setup/hybrid.md)
-- [On-Prem Deployment Guide](docs/setup/onprem.md)
+## Integration
+- Azure DevOps: `docs/integration/azure-devops.md`
+- Jira: `docs/integration/jira-integration.md`
+- Confluence: `docs/integration/confluence-integration.md`
 
+## Documentation
+- Usage: `docs/usage.md`
+- Architecture: `docs/architecture.md`
+- Tutorials: `docs/tutorials/`
+- Compliance: `docs/compliance.md`
+- Redaction: `docs/redaction-rules.md`
 
-## Security Configuration
+## Support
+For troubleshooting, see `docs/troubleshooting.md` or contact the solution maintainer.
 
-Customize security profiles in configs/security/:
-
-|Profile  |	Redaction Level       |	Data Processing | Best For  |
-|---------|-----------------------|-----------------|-----------|
-| Standard | Basic patterns	      | Full cloud	    | Open source, non-sensitive
-| Strict	  | Aggressive PII removal|	Hybrid	        | Enterprise, PII handling
-| Airgap	  | No redaction	      |On-prem only	    |Financial, healthcare
-
-Example security configuration:
-
-```json
-// configs/security/strict.json
-{
-  "redaction_rules": [
-    {
-      "pattern": "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b",
-      "replacement": "REDACTED_EMAIL"
-    },
-    {
-      "file_pattern": "**/secrets/**",
-      "action": "exclude"
-    }
-  ],
-  "max_file_size_kb": 100
-}
-```
-
-## Integration with Existing Pipelines
-
-To add AI code review to your existing pipeline:
-```yml
-# Your existing azure-pipelines.yml
-
-stages:
-- stage: Build
-  jobs:
-  - job: Build
-    steps:
-    # Your existing build steps
-
-- stage: Code_Review
-  jobs:
-  - template: .azuredevops/templates/ai-code-review.yml@ai_review
-    parameters:
-      deploymentMode: 'hybrid'
-      securityProfile: 'strict'
-```
+## License
+See `LICENSE` for details.

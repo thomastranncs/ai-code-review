@@ -1,0 +1,15 @@
+# Hybrid Deployment
+resources:
+  repositories:
+    - repository: ai-code-review
+      type: git
+      name: <org>/<ai-code-review-repo>
+      ref: refs/heads/main
+
+stages:
+  - template: .azuredevops/templates/ai-code-review.yml@ai-code-review
+    parameters:
+      deploymentMode: 'hybrid'
+      jiraEnabled: true
+      redactionEnabled: true
+      securityProfile: 'strict'

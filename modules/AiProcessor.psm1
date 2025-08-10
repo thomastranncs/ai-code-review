@@ -3,7 +3,27 @@ function Get-PromptContent {
         [string]$PromptName
     )
     $promptPath = Join-Path -Path $PSScriptRoot -ChildPath "../../docs/prompts/$PromptName.md"
+    if (-not (Test-Path $promptPath)) { Write-Error "Prompt file not found: $promptPath"; return "" }
     return Get-Content -Path $promptPath -Raw
+    function Invoke-AiReview {
+        param(
+            [string]$Prompt,
+            [string]$Model,
+            [hashtable]$DeploymentContext
+        )
+        try {
+            switch ($DeploymentContext.Mode) {
+                "Cloud" { return Invoke-CloudAiReview -Prompt $Prompt -Model $Model }
+                "Hybrid" { return Invoke-HybridAiReview -Prompt $Prompt -Model $Model -DeploymentContext $DeploymentContext }
+                "OnPrem" { return Invoke-OnPremAiReview -Prompt $Prompt -Model $Model -DeploymentContext $DeploymentContext }
+                default { throw "Unknown deployment mode: $($DeploymentContext.Mode)" }
+            }
+        }
+        catch {
+            Write-Error "AI review failed: $_"
+            return ""
+        }
+    }
 }
 
 function Invoke-CloudAiReview {

@@ -7,11 +7,11 @@ steps:
   - script: |
       pip install google-generativeai
       gemini configure --api-key $(GOOGLE_API_KEY)
-    displayName: 'Install Gemini Dependencies'
+    displayName: 'Install Gemini Dependencies (Linux)'
     condition: ne(variables['Agent.OS'], 'Windows_NT')
 
   - powershell: |
       pip install google-generativeai
       gemini configure --api-key $(GOOGLE_API_KEY)
-    displayName: 'Install Gemini Dependencies'
+    displayName: 'Install Gemini Dependencies (Windows)'
     condition: eq(variables['Agent.OS'], 'Windows_NT')

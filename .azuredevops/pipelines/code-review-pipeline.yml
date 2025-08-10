@@ -1,0 +1,23 @@
+trigger:
+  branches:
+    include:
+      - '*'
+
+pr:
+  branches:
+    include:
+      - '*'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Review
+    jobs:
+      - job: RunCodeReview
+        steps:
+          - checkout: self
+          - template: ../templates/ai-code-review.yml
+            parameters:
+              deploymentMode: 'Cloud'
+              securityProfile: 'Standard'

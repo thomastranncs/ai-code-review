@@ -3,19 +3,13 @@ function Measure-Refactoring {
         [string]$DiffContent
     )
     
+    if (-not $DiffContent) { Write-Warning "Empty diff content."; return @{} }
     $metrics = @{
-        AddedLines   = ($DiffContent -split "`n" | Where-Object { $_ -match '^\+[^\+]' }).Count
+        AddedLines   = ($DiffContent -split "`n" | Where-Object { $_ -match '^\+[^\\+]' }).Count
         DeletedLines = ($DiffContent -split "`n" | Where-Object { $_ -match '^-[^-]' }).Count
         FileCount    = [Regex]::Matches($DiffContent, '^diff --git').Count
     }
-    
-    if ($metrics.DeletedLines -gt 0) {
-        $metrics.Ratio = $metrics.AddedLines / $metrics.DeletedLines
-    }
-    else {
-        $metrics.Ratio = 0
-    }
-    
+    $metrics.Ratio = if ($metrics.DeletedLines -gt 0) { $metrics.AddedLines / $metrics.DeletedLines } else { 0 }
     return $metrics
 }
 
